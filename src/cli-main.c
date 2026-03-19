@@ -241,26 +241,45 @@ static int cli_srun_session(void) {
 
 	cmd = cli_opts.cmd;
 
-	if (cmd == NULL && !cli_opts.no_cmd) {
-		/* Interactive login shell.
-		 * srun can't set argv[0] to "-bash", so we use --login
-		 * which is equivalent for bash/zsh/fish. */
-		execlp("srun", "srun",
-			"--jobid", cli_opts.srun_jobid,
-			"--pty",
-			usershell, "--login",
-			(char *)NULL);
-	} else if (cmd) {
-		/* Command execution through user's shell */
-		execlp("srun", "srun",
-			"--jobid", cli_opts.srun_jobid,
-			usershell, "-c", cmd,
-			(char *)NULL);
-	} else {
-		dropbear_exit("-N (no command) not supported with -S");
+	/* Build argv: srun --jobid=<id> [srun_args...] [--pty] <shell> [shell_args...] */
+	{
+		int nargs = cli_opts.srun_nargs;
+		/* worst case: "srun" + "--jobid" + id + nargs + "--pty" + shell + "--login"/"-c"+cmd + NULL */
+		int max_argv = 4 + nargs + 4;
+		char **av = (char **)m_malloc(max_argv * sizeof(char *));
+		int ac = 0;
+
+		av[ac++] = "srun";
+		av[ac++] = "--jobid";
+		av[ac++] = cli_opts.srun_jobid;
+
+		/* Extra srun args (e.g. --gres=gpu:4) */
+		{
+			int k;
+			for (k = 0; k < nargs; k++) {
+				av[ac++] = cli_opts.srun_args[k];
+			}
+		}
+
+		if (cmd == NULL && !cli_opts.no_cmd) {
+			/* Interactive login shell */
+			av[ac++] = "--pty";
+			av[ac++] = (char *)usershell;
+			av[ac++] = "--login";
+		} else if (cmd) {
+			/* Command execution */
+			av[ac++] = (char *)usershell;
+			av[ac++] = "-c";
+			av[ac++] = (char *)cmd;
+		} else {
+			dropbear_exit("-N (no command) not supported with -S");
+		}
+		av[ac] = NULL;
+
+		execvp("srun", av);
+		dropbear_exit("Failed to exec srun: %s", strerror(errno));
 	}
 
-	dropbear_exit("Failed to exec srun: %s", strerror(errno));
 	m_free(hostname);
 	return 1;
 }

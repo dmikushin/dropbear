@@ -195,6 +195,8 @@ typedef struct cli_runopts {
 #endif
 #if DROPBEAR_CLI_SRUN
 	char *srun_jobid;
+	char **srun_args;  /* extra args for srun (before -- separator) */
+	int srun_nargs;
 #endif
 	char *bind_address;
 	char *bind_port;

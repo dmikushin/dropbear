@@ -91,7 +91,7 @@ static void printhelp() {
 					"-J <proxy_program> Use program pipe rather than TCP connection\n"
 #endif
 #if DROPBEAR_CLI_SRUN
-					"-S <jobid> Run command/shell on SLURM node via srun (no SSH)\n"
+					"-S <jobid> Run via srun (-- srun-args -- cmd)\n"
 #endif
 #if DROPBEAR_USER_ALGO_LIST
 					"-c <cipher list> Specify preferred ciphers ('-c help' to list options)\n"
@@ -176,6 +176,8 @@ void cli_getopts(int argc, char ** argv) {
 #endif
 #if DROPBEAR_CLI_SRUN
 	cli_opts.srun_jobid = NULL;
+	cli_opts.srun_args = NULL;
+	cli_opts.srun_nargs = 0;
 #endif
 	cli_opts.bind_address = NULL;
 	cli_opts.bind_port = NULL;
@@ -209,6 +211,12 @@ void cli_getopts(int argc, char ** argv) {
 			}
 			/* Commands to pass to the remote host. No more flag handling,
 			commands are consumed below */
+			break;
+		}
+
+		/* "--" stops flag parsing */
+		if (strcmp(argv[i], "--") == 0) {
+			i++;
 			break;
 		}
 
@@ -420,25 +428,51 @@ void cli_getopts(int argc, char ** argv) {
 #endif
 	}
 #if DROPBEAR_CLI_SRUN
-	/* In -S mode, there's no hostname — host_arg and remaining args
-	 * are all part of the command */
+	/* In -S mode: remaining args are [srun-args...] [-- command...]
+	 * Everything before "--" goes to srun, everything after is the command. */
 	if (cli_opts.srun_jobid) {
-		unsigned int cmd_start;
+		unsigned int args_start;
+		unsigned int sep_pos = 0; /* position of "--", 0 if absent */
+
+		/* Find where the trailing args begin */
 		if (host_arg) {
-			/* host_arg was captured but it's actually the command start.
-			 * Find its index in argv to rebuild from there. */
-			cmd_start = 0;
+			args_start = 0;
 			for (j = 1; j < (unsigned int)argc; j++) {
 				if (argv[j] == host_arg) {
-					cmd_start = j;
+					args_start = j;
 					break;
 				}
 			}
 			host_arg = NULL;
 		} else {
-			cmd_start = i;
+			args_start = i;
 		}
-		if (cmd_start > 0 && cmd_start < (unsigned int)argc) {
+
+		/* Find "--" separator */
+		for (j = args_start; j < (unsigned int)argc; j++) {
+			if (strcmp(argv[j], "--") == 0) {
+				sep_pos = j;
+				break;
+			}
+		}
+
+		/* Collect srun args (before "--") */
+		{
+			unsigned int srun_end = sep_pos ? sep_pos : (unsigned int)argc;
+			cli_opts.srun_nargs = 0;
+			cli_opts.srun_args = NULL;
+			if (srun_end > args_start) {
+				int n = srun_end - args_start;
+				cli_opts.srun_args = (char **)m_malloc(n * sizeof(char *));
+				for (j = args_start; j < srun_end; j++) {
+					cli_opts.srun_args[cli_opts.srun_nargs++] = argv[j];
+				}
+			}
+		}
+
+		/* Collect command (after "--") */
+		if (sep_pos && sep_pos + 1 < (unsigned int)argc) {
+			unsigned int cmd_start = sep_pos + 1;
 			cmdlen = 0;
 			for (j = cmd_start; j < (unsigned int)argc; j++)
 				cmdlen += strlen(argv[j]) + 1;
@@ -447,6 +481,21 @@ void cli_getopts(int argc, char ** argv) {
 			for (j = cmd_start; j < (unsigned int)argc; j++) {
 				strlcat(cli_opts.cmd, argv[j], cmdlen);
 				strlcat(cli_opts.cmd, " ", cmdlen);
+			}
+		} else if (!sep_pos && cli_opts.srun_nargs > 0) {
+			/* No "--": if first trailing arg doesn't start with "-",
+			 * treat it and everything after as command (backward compat) */
+			if (cli_opts.srun_args[0][0] != '-') {
+				cmdlen = 0;
+				for (j = args_start; j < (unsigned int)argc; j++)
+					cmdlen += strlen(argv[j]) + 1;
+				cli_opts.cmd = (char*)m_malloc(cmdlen);
+				cli_opts.cmd[0] = '\0';
+				for (j = args_start; j < (unsigned int)argc; j++) {
+					strlcat(cli_opts.cmd, argv[j], cmdlen);
+					strlcat(cli_opts.cmd, " ", cmdlen);
+				}
+				cli_opts.srun_nargs = 0;
 			}
 		}
 	} else
