@@ -90,6 +90,9 @@ static void printhelp() {
 #if DROPBEAR_CLI_PROXYCMD
 					"-J <proxy_program> Use program pipe rather than TCP connection\n"
 #endif
+#if DROPBEAR_CLI_SRUN
+					"-S <jobid> Run command/shell on SLURM node via srun (no SSH)\n"
+#endif
 #if DROPBEAR_USER_ALGO_LIST
 					"-c <cipher list> Specify preferred ciphers ('-c help' to list options)\n"
 					"-m <MAC list> Specify preferred MACs for packet verification (or '-m help')\n"
@@ -170,6 +173,9 @@ void cli_getopts(int argc, char ** argv) {
 #endif
 #if DROPBEAR_CLI_PROXYCMD
 	cli_opts.proxycmd = NULL;
+#endif
+#if DROPBEAR_CLI_SRUN
+	cli_opts.srun_jobid = NULL;
 #endif
 	cli_opts.bind_address = NULL;
 	cli_opts.bind_port = NULL;
@@ -267,6 +273,11 @@ void cli_getopts(int argc, char ** argv) {
 #if DROPBEAR_CLI_PROXYCMD
 				case 'J':
 					next = &cli_opts.proxycmd;
+					break;
+#endif
+#if DROPBEAR_CLI_SRUN
+				case 'S':
+					next = &cli_opts.srun_jobid;
 					break;
 #endif
 				case 'l':
@@ -396,10 +407,51 @@ void cli_getopts(int argc, char ** argv) {
 	/* Done with options/flags; now handle the hostname (which may not
 	 * start with a hyphen) and optional command */
 
-	if (host_arg == NULL) { /* missing hostname */
+	if (host_arg == NULL) {
+#if DROPBEAR_CLI_SRUN
+		if (!cli_opts.srun_jobid) {
+			printhelp();
+			exit(EXIT_FAILURE);
+		}
+		/* -S mode: hostname resolved from job ID via squeue */
+#else
 		printhelp();
 		exit(EXIT_FAILURE);
+#endif
 	}
+#if DROPBEAR_CLI_SRUN
+	/* In -S mode, there's no hostname — host_arg and remaining args
+	 * are all part of the command */
+	if (cli_opts.srun_jobid) {
+		unsigned int cmd_start;
+		if (host_arg) {
+			/* host_arg was captured but it's actually the command start.
+			 * Find its index in argv to rebuild from there. */
+			cmd_start = 0;
+			for (j = 1; j < (unsigned int)argc; j++) {
+				if (argv[j] == host_arg) {
+					cmd_start = j;
+					break;
+				}
+			}
+			host_arg = NULL;
+		} else {
+			cmd_start = i;
+		}
+		if (cmd_start > 0 && cmd_start < (unsigned int)argc) {
+			cmdlen = 0;
+			for (j = cmd_start; j < (unsigned int)argc; j++)
+				cmdlen += strlen(argv[j]) + 1;
+			cli_opts.cmd = (char*)m_malloc(cmdlen);
+			cli_opts.cmd[0] = '\0';
+			for (j = cmd_start; j < (unsigned int)argc; j++) {
+				strlcat(cli_opts.cmd, argv[j], cmdlen);
+				strlcat(cli_opts.cmd, " ", cmdlen);
+			}
+		}
+	} else
+#endif
+	{
 	TRACE(("host is: %s", host_arg))
 
 	if (i < (unsigned int)argc) {
@@ -420,6 +472,7 @@ void cli_getopts(int argc, char ** argv) {
 		/* It'll be null-terminated here */
 		TRACE(("cmd is: %s", cli_opts.cmd))
 	}
+	}
 
 	/* And now a few sanity checks and setup */
 
@@ -427,6 +480,15 @@ void cli_getopts(int argc, char ** argv) {
 	if (cli_opts.proxycmd) {
 		/* To match the common path of m_freeing it */
 		cli_opts.proxycmd = m_strdup(cli_opts.proxycmd);
+	}
+#endif
+
+#if DROPBEAR_CLI_SRUN
+	if (cli_opts.srun_jobid) {
+		if (cli_opts.proxycmd) {
+			dropbear_exit("-S and -J are mutually exclusive");
+		}
+		cli_opts.srun_jobid = m_strdup(cli_opts.srun_jobid);
 	}
 #endif
 
@@ -485,11 +547,19 @@ void cli_getopts(int argc, char ** argv) {
 	/* The hostname gets set up last, since
 	 * in multi-hop mode it will require knowledge
 	 * of other flags such as -i */
-#if DROPBEAR_CLI_MULTIHOP
-	parse_multihop_hostname(host_arg, argv[0]);
-#else
-	parse_hostname(host_arg);
+#if DROPBEAR_CLI_SRUN
+	if (cli_opts.srun_jobid && !host_arg) {
+		/* -S mode: no hostname needed, resolved via squeue */
+		cli_opts.remotehost = NULL;
+	} else
 #endif
+	{
+#if DROPBEAR_CLI_MULTIHOP
+		parse_multihop_hostname(host_arg, argv[0]);
+#else
+		parse_hostname(host_arg);
+#endif
+	}
 
 	/* We don't want to include default id_dropbear as a
 	   -i argument for multihop, so handle it later. */

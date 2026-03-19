@@ -37,6 +37,9 @@
 static void cli_proxy_cmd(int *sock_in, int *sock_out, pid_t *pid_out);
 static void kill_proxy_sighandler(int signo);
 #endif
+#if DROPBEAR_CLI_SRUN
+static int cli_srun_session(void);
+#endif
 
 #if defined(DBMULTI_dbclient) || !DROPBEAR_MULTI
 #if defined(DBMULTI_dbclient) && DROPBEAR_MULTI
@@ -76,6 +79,12 @@ int main(int argc, char ** argv) {
 		dropbear_exit("signal() error");
 	}
 
+#if DROPBEAR_CLI_SRUN
+	if (cli_opts.srun_jobid) {
+		return cli_srun_session();
+		/* not reached */
+	}
+#endif
 #if DROPBEAR_CLI_PROXYCMD
 	if (cli_opts.proxycmd) {
 		cli_proxy_cmd(&sock_in, &sock_out, &proxy_cmd_pid);
@@ -153,3 +162,89 @@ static void kill_proxy_sighandler(int UNUSED(signo)) {
 }
 
 #endif /* DROPBEAR_CLI_PROXYCMD */
+
+#if DROPBEAR_CLI_SRUN
+
+/* Resolve hostname for a SLURM job via squeue */
+static char *srun_resolve_hostname(const char *jobid) {
+	char sqcmd[256];
+	char buf[256];
+	FILE *fp;
+	size_t len;
+
+	snprintf(sqcmd, sizeof(sqcmd),
+		"squeue --noheader -j %s -o %%N 2>/dev/null", jobid);
+	fp = popen(sqcmd, "r");
+	if (!fp) {
+		dropbear_exit("Failed to run squeue");
+	}
+	if (fgets(buf, sizeof(buf), fp) == NULL) {
+		pclose(fp);
+		dropbear_exit("SLURM job %s not found or not running", jobid);
+	}
+	pclose(fp);
+
+	len = strlen(buf);
+	while (len > 0 && (buf[len-1] == '\n' || buf[len-1] == '\r'
+			|| buf[len-1] == ' ')) {
+		buf[--len] = '\0';
+	}
+	if (len == 0) {
+		dropbear_exit("SLURM job %s has no assigned node (pending?)", jobid);
+	}
+	return m_strdup(buf);
+}
+
+/* Direct srun session — bypasses SSH entirely.
+ * Execs srun which provides stdin/stdout/stderr + pty to the remote node. */
+static int cli_srun_session(void) {
+	char *hostname;
+	const char *cmd;
+	int use_pty;
+
+	/* Validate job ID is numeric */
+	{
+		const char *p;
+		for (p = cli_opts.srun_jobid; *p; p++) {
+			if (*p < '0' || *p > '9') {
+				dropbear_exit("Invalid SLURM job ID '%s' (must be numeric)",
+					cli_opts.srun_jobid);
+			}
+		}
+		if (p == cli_opts.srun_jobid) {
+			dropbear_exit("Empty SLURM job ID");
+		}
+	}
+
+	/* Resolve hostname from job ID */
+	hostname = srun_resolve_hostname(cli_opts.srun_jobid);
+	fprintf(stderr, "srun: job %s on %s\n", cli_opts.srun_jobid, hostname);
+
+	cmd = cli_opts.cmd;
+	use_pty = (cmd == NULL && !cli_opts.no_cmd);
+
+	if (use_pty) {
+		/* Interactive shell */
+		execlp("srun", "srun",
+			"--jobid", cli_opts.srun_jobid,
+			"--pty",
+			"bash", "-l",
+			(char *)NULL);
+	} else if (cmd) {
+		/* Run a command */
+		execlp("srun", "srun",
+			"--jobid", cli_opts.srun_jobid,
+			"bash", "-c", cmd,
+			(char *)NULL);
+	} else {
+		/* -N: no command */
+		dropbear_exit("-N (no command) not supported with -S");
+	}
+
+	/* execlp failed */
+	dropbear_exit("Failed to exec srun: %s", strerror(errno));
+	m_free(hostname);
+	return 1;
+}
+
+#endif /* DROPBEAR_CLI_SRUN */

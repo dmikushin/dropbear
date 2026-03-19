@@ -193,6 +193,9 @@ typedef struct cli_runopts {
 #if DROPBEAR_CLI_PROXYCMD
 	char *proxycmd;
 #endif
+#if DROPBEAR_CLI_SRUN
+	char *srun_jobid;
+#endif
 	char *bind_address;
 	char *bind_port;
 } cli_runopts;

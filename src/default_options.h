@@ -89,6 +89,10 @@ IMPORTANT: Some options will require "make clean" after changes */
  * to a remote TCP-forwarded connection */
 #define DROPBEAR_CLI_NETCAT 1
 
+/* Allow using -S <jobid> to run commands/shell on SLURM
+   compute nodes via srun, bypassing SSH */
+#define DROPBEAR_CLI_SRUN 1
+
 /* Whether to support "-c" and "-m" flags to choose ciphers/MACs at runtime */
 #define DROPBEAR_USER_ALGO_LIST 1
 
