@@ -195,15 +195,126 @@ static char *srun_resolve_hostname(const char *jobid) {
 	return m_strdup(buf);
 }
 
+/* TCP relay: accept connections on listen_fd, relay each to
+ * the Unix socket at agent_path. Runs until killed. */
+static void agent_relay_loop(int listen_fd, const char *agent_path) {
+	/* Detach from terminal signals — parent will kill us */
+	signal(SIGINT, SIG_IGN);
+	signal(SIGHUP, SIG_IGN);
+
+	for (;;) {
+		int client_fd, agent_fd;
+		struct sockaddr_un addr;
+
+		client_fd = accept(listen_fd, NULL, NULL);
+		if (client_fd < 0) break;
+
+		/* Connect to local SSH agent */
+		agent_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+		if (agent_fd < 0) {
+			close(client_fd);
+			continue;
+		}
+		memset(&addr, 0, sizeof(addr));
+		addr.sun_family = AF_UNIX;
+		strlcpy(addr.sun_path, agent_path, sizeof(addr.sun_path));
+		if (connect(agent_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+			close(agent_fd);
+			close(client_fd);
+			continue;
+		}
+
+		/* Fork a relay for this connection */
+		if (fork() == 0) {
+			fd_set rfds;
+			close(listen_fd);
+			for (;;) {
+				char buf[16384];
+				int maxfd = (client_fd > agent_fd) ? client_fd : agent_fd;
+				ssize_t n;
+				FD_ZERO(&rfds);
+				FD_SET(client_fd, &rfds);
+				FD_SET(agent_fd, &rfds);
+				if (select(maxfd + 1, &rfds, NULL, NULL, NULL) <= 0) break;
+				if (FD_ISSET(client_fd, &rfds)) {
+					n = read(client_fd, buf, sizeof(buf));
+					if (n <= 0) break;
+					if (write(agent_fd, buf, n) != n) break;
+				}
+				if (FD_ISSET(agent_fd, &rfds)) {
+					n = read(agent_fd, buf, sizeof(buf));
+					if (n <= 0) break;
+					if (write(client_fd, buf, n) != n) break;
+				}
+			}
+			close(client_fd);
+			close(agent_fd);
+			_exit(0);
+		}
+		close(client_fd);
+		close(agent_fd);
+	}
+}
+
+/* Start a TCP-to-agent relay. Returns the TCP port number.
+ * The relay runs in a forked child; its pid is stored in *relay_pid. */
+static int start_agent_relay(pid_t *relay_pid) {
+	const char *agent_path = getenv("SSH_AUTH_SOCK");
+	int listen_fd;
+	struct sockaddr_in sin;
+	socklen_t addrlen;
+	pid_t pid;
+
+	if (!agent_path || agent_path[0] == '\0') {
+		dropbear_exit("-A requires SSH_AUTH_SOCK to be set");
+	}
+
+	listen_fd = socket(AF_INET, SOCK_STREAM, 0);
+	if (listen_fd < 0) {
+		dropbear_exit("socket(): %s", strerror(errno));
+	}
+
+	memset(&sin, 0, sizeof(sin));
+	sin.sin_family = AF_INET;
+	sin.sin_addr.s_addr = htonl(INADDR_ANY);
+	sin.sin_port = 0; /* kernel picks a free port */
+
+	if (bind(listen_fd, (struct sockaddr *)&sin, sizeof(sin)) < 0) {
+		dropbear_exit("bind(): %s", strerror(errno));
+	}
+	if (listen(listen_fd, 8) < 0) {
+		dropbear_exit("listen(): %s", strerror(errno));
+	}
+
+	addrlen = sizeof(sin);
+	getsockname(listen_fd, (struct sockaddr *)&sin, &addrlen);
+
+	pid = fork();
+	if (pid < 0) {
+		dropbear_exit("fork(): %s", strerror(errno));
+	}
+	if (pid == 0) {
+		/* Child: run relay */
+		agent_relay_loop(listen_fd, agent_path);
+		_exit(0);
+	}
+	close(listen_fd);
+	*relay_pid = pid;
+	return ntohs(sin.sin_port);
+}
+
 /* Direct srun session — bypasses SSH entirely.
  * Execs srun which provides stdin/stdout/stderr + pty to the remote node.
  * Mirrors dropbear's execchild() logic: resolves user shell from passwd,
- * uses login-shell convention ("-bash"), sets HOME/SHELL/USER env. */
+ * uses login-shell convention, sets HOME/SHELL/USER env. */
 static int cli_srun_session(void) {
 	char *hostname;
 	const char *cmd;
 	struct passwd *pw;
 	const char *usershell;
+	pid_t agent_pid = 0;
+	int agent_port = 0;
+	char local_hostname[256];
 
 	/* Validate job ID is numeric */
 	{
@@ -239,13 +350,24 @@ static int cli_srun_session(void) {
 			? pw->pw_shell : "/bin/sh";
 	}
 
+#if DROPBEAR_CLI_AGENTFWD
+	/* Start agent relay if -A was requested */
+	if (cli_opts.agent_fwd) {
+		agent_port = start_agent_relay(&agent_pid);
+		if (gethostname(local_hostname, sizeof(local_hostname)) < 0) {
+			dropbear_exit("gethostname(): %s", strerror(errno));
+		}
+		fprintf(stderr, "srun: agent forwarding via %s:%d\n",
+			local_hostname, agent_port);
+	}
+#endif
+
 	cmd = cli_opts.cmd;
 
 	/* Build argv: srun --jobid=<id> [srun_args...] [--pty] <shell> [shell_args...] */
 	{
 		int nargs = cli_opts.srun_nargs;
-		/* worst case: "srun" + "--jobid" + id + nargs + "--pty" + shell + "--login"/"-c"+cmd + NULL */
-		int max_argv = 4 + nargs + 4;
+		int max_argv = 4 + nargs + 8;
 		char **av = (char **)m_malloc(max_argv * sizeof(char *));
 		int ac = 0;
 
@@ -261,21 +383,85 @@ static int cli_srun_session(void) {
 			}
 		}
 
-		if (cmd == NULL && !cli_opts.no_cmd) {
-			/* Interactive login shell */
-			av[ac++] = "--pty";
-			av[ac++] = (char *)usershell;
-			av[ac++] = "--login";
-		} else if (cmd) {
-			/* Command execution */
-			av[ac++] = (char *)usershell;
+#if DROPBEAR_CLI_AGENTFWD
+		if (cli_opts.agent_fwd) {
+			/* Wrap the command to set up agent socket on remote via socat.
+			 * socat creates a Unix socket, relays to our TCP relay. */
+			char *wrapper;
+			size_t wlen;
+			char inner_cmd[8192];
+
+			if (cmd == NULL && !cli_opts.no_cmd) {
+				/* Interactive login shell */
+				snprintf(inner_cmd, sizeof(inner_cmd),
+					"exec %s --login", usershell);
+			} else if (cmd) {
+				snprintf(inner_cmd, sizeof(inner_cmd),
+					"exec %s -c '%s'", usershell, cmd);
+			} else {
+				dropbear_exit("-N (no command) not supported with -S");
+			}
+
+			wlen = strlen(local_hostname) + strlen(inner_cmd) + 256;
+			wrapper = (char *)m_malloc(wlen);
+			snprintf(wrapper, wlen,
+				"_agent_sock=/tmp/.ssh-agent-fwd-$$; "
+				"socat UNIX-LISTEN:$_agent_sock,fork TCP:%s:%d & "
+				"_socat_pid=$!; "
+				"export SSH_AUTH_SOCK=$_agent_sock; "
+				"trap 'kill $_socat_pid 2>/dev/null; rm -f $_agent_sock' EXIT; "
+				"sleep 0.1; "
+				"%s",
+				local_hostname, agent_port, inner_cmd);
+
+			if (cmd == NULL && !cli_opts.no_cmd) {
+				av[ac++] = "--pty";
+			}
+			av[ac++] = "bash";
 			av[ac++] = "-c";
-			av[ac++] = (char *)cmd;
-		} else {
-			dropbear_exit("-N (no command) not supported with -S");
+			av[ac++] = wrapper;
+		} else
+#endif
+		{
+			if (cmd == NULL && !cli_opts.no_cmd) {
+				/* Interactive login shell */
+				av[ac++] = "--pty";
+				av[ac++] = (char *)usershell;
+				av[ac++] = "--login";
+			} else if (cmd) {
+				/* Command execution */
+				av[ac++] = (char *)usershell;
+				av[ac++] = "-c";
+				av[ac++] = (char *)cmd;
+			} else {
+				dropbear_exit("-N (no command) not supported with -S");
+			}
 		}
 		av[ac] = NULL;
 
+#if DROPBEAR_CLI_AGENTFWD
+		if (agent_pid) {
+			/* Fork so parent can clean up relay when srun exits */
+			pid_t srun_pid = fork();
+			if (srun_pid < 0) {
+				dropbear_exit("fork(): %s", strerror(errno));
+			}
+			if (srun_pid == 0) {
+				/* Child: exec srun */
+				execvp("srun", av);
+				_exit(127);
+			}
+			/* Parent: wait for srun, then kill relay */
+			{
+				int status;
+				waitpid(srun_pid, &status, 0);
+				kill(agent_pid, SIGTERM);
+				waitpid(agent_pid, NULL, 0);
+				m_free(hostname);
+				return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+			}
+		}
+#endif
 		execvp("srun", av);
 		dropbear_exit("Failed to exec srun: %s", strerror(errno));
 	}
