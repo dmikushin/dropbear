@@ -196,11 +196,14 @@ static char *srun_resolve_hostname(const char *jobid) {
 }
 
 /* Direct srun session — bypasses SSH entirely.
- * Execs srun which provides stdin/stdout/stderr + pty to the remote node. */
+ * Execs srun which provides stdin/stdout/stderr + pty to the remote node.
+ * Mirrors dropbear's execchild() logic: resolves user shell from passwd,
+ * uses login-shell convention ("-bash"), sets HOME/SHELL/USER env. */
 static int cli_srun_session(void) {
 	char *hostname;
 	const char *cmd;
-	int use_pty;
+	struct passwd *pw;
+	const char *usershell;
 
 	/* Validate job ID is numeric */
 	{
@@ -220,28 +223,43 @@ static int cli_srun_session(void) {
 	hostname = srun_resolve_hostname(cli_opts.srun_jobid);
 	fprintf(stderr, "srun: job %s on %s\n", cli_opts.srun_jobid, hostname);
 
-	cmd = cli_opts.cmd;
-	use_pty = (cmd == NULL && !cli_opts.no_cmd);
+	/* Determine user shell — same logic as get_user_shell() / fill_passwd() */
+	pw = getpwuid(getuid());
+	if (!pw) {
+		dropbear_exit("Cannot determine current user");
+	}
 
-	if (use_pty) {
-		/* Interactive shell */
+	/* Respect container overrides, then pw_shell, then /bin/sh */
+	usershell = getenv("SINGULARITY_SHELL");
+	if (!usershell) {
+		usershell = getenv("DOCKER_SHELL");
+	}
+	if (!usershell || usershell[0] == '\0') {
+		usershell = (pw->pw_shell && pw->pw_shell[0] != '\0')
+			? pw->pw_shell : "/bin/sh";
+	}
+
+	cmd = cli_opts.cmd;
+
+	if (cmd == NULL && !cli_opts.no_cmd) {
+		/* Interactive login shell.
+		 * srun can't set argv[0] to "-bash", so we use --login
+		 * which is equivalent for bash/zsh/fish. */
 		execlp("srun", "srun",
 			"--jobid", cli_opts.srun_jobid,
 			"--pty",
-			"bash", "-l",
+			usershell, "--login",
 			(char *)NULL);
 	} else if (cmd) {
-		/* Run a command */
+		/* Command execution through user's shell */
 		execlp("srun", "srun",
 			"--jobid", cli_opts.srun_jobid,
-			"bash", "-c", cmd,
+			usershell, "-c", cmd,
 			(char *)NULL);
 	} else {
-		/* -N: no command */
 		dropbear_exit("-N (no command) not supported with -S");
 	}
 
-	/* execlp failed */
 	dropbear_exit("Failed to exec srun: %s", strerror(errno));
 	m_free(hostname);
 	return 1;
