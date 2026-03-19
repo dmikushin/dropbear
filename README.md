@@ -74,6 +74,63 @@ You can also get Dropbear to create keys when the first connection is made - thi
 Make sure `/etc/dropbear/` exists and then pass `-R` to the dropbear server.
 
 ----
+#### SLURM srun transport (`-S`)
+
+When SSH to compute nodes is blocked (e.g. by `pam_sss`/SSSD), the `-S` flag lets dbclient run commands and interactive shells via SLURM's `srun`. No SSH protocol is involved -- srun provides the transport directly.
+
+**Basic usage:**
+
+```sh
+# Run a command on the node assigned to job 67072
+dbclient -S 67072 hostname
+
+# Interactive login shell (uses your shell from /etc/passwd)
+dbclient -S 67072
+
+# The hostname is resolved automatically from the job ID via squeue
+```
+
+**Passing extra srun arguments:**
+
+Use `--` to separate dbclient flags from srun arguments. A second `--` separates srun arguments from the command:
+
+```sh
+# srun args only (interactive shell)
+dbclient -S 67072 -- --gres=gpu:4
+
+# srun args + command
+dbclient -S 67072 -- --gres=gpu:4 -- python3 train.py
+
+# No srun args, command with flags (-- prevents dbclient from parsing -l)
+dbclient -S 67072 -- ssh-add -l
+```
+
+**Agent forwarding (`-A`):**
+
+Forwards your local SSH agent to the compute node. Requires `socat` on the compute node and TCP connectivity from compute to login node.
+
+```sh
+dbclient -A -S 67072 -- ssh-add -l
+dbclient -A -S 67072   # interactive shell with agent
+```
+
+**Port forwarding (`-L`, `-R`):**
+
+Local and reverse TCP port forwarding work over srun. Requires `socat` on the compute node and TCP connectivity from compute to login node.
+
+```sh
+# Local: access compute's port 8888 (e.g. Jupyter) from login node's port 8888
+dbclient -L 8888:localhost:8888 -S 67072 -- jupyter notebook --port=8888
+
+# Reverse: expose login node's port 3306 (e.g. MySQL) on compute as port 3306
+dbclient -R 3306:localhost:3306 -S 67072
+```
+
+Multiple `-L` and `-R` flags can be combined. All forwarding features can be used together with `-A`.
+
+**Compile-time flag:** `DROPBEAR_CLI_SRUN` in `default_options.h` (enabled by default). Set to `0` to disable.
+
+----
 If the server is run as non-root, you most likely won't be able to allocate a pty, and you cannot login as any user other than that running the daemon (obviously).
 Shadow passwords will also be unusable as non-root.
 
