@@ -35,7 +35,7 @@
 #include "channel.h"
 #include "chansession.h"
 #include "atomicio.h"
-#include "tcpfwd.h"
+#include "forward.h"
 #include "service.h"
 #include "auth.h"
 #include "runopts.h"
@@ -55,7 +55,7 @@ static const packettype svr_packettypes[] = {
 	{SSH_MSG_KEXINIT, recv_msg_kexinit},
 	{SSH_MSG_KEXDH_INIT, recv_msg_kexdh_init}, /* server */
 	{SSH_MSG_NEWKEYS, recv_msg_newkeys},
-	{SSH_MSG_GLOBAL_REQUEST, recv_msg_global_request_remotetcp},
+	{SSH_MSG_GLOBAL_REQUEST, svr_recv_msg_global_request},
 	{SSH_MSG_CHANNEL_REQUEST, recv_msg_channel_request},
 	{SSH_MSG_CHANNEL_OPEN, recv_msg_channel_open},
 	{SSH_MSG_CHANNEL_EOF, recv_msg_channel_eof},
@@ -76,13 +76,16 @@ static const struct ChanType *svr_chantypes[] = {
 #if DROPBEAR_SVR_LOCALTCPFWD
 	&svr_chan_tcpdirect,
 #endif
+#if DROPBEAR_SVR_LOCALSTREAMFWD
+	&svr_chan_streamlocal,
+#endif
 	NULL /* Null termination is mandatory. */
 };
 
 static void
 svr_session_cleanup(void) {
-	/* free potential public key options */
-	svr_pubkey_options_cleanup();
+	svr_pubkey_options_cleanup(ses.authstate.pubkey_options);
+	ses.authstate.pubkey_options = NULL;
 
 	m_free(svr_ses.addrstring);
 	m_free(svr_ses.remotehost);
@@ -118,7 +121,12 @@ void svr_session(int sock, int childpipe) {
 	get_socket_address(ses.sock_in, NULL, NULL, &host, &port, 0);
 	len = strlen(host) + strlen(port) + 2;
 	svr_ses.addrstring = m_malloc(len);
-	snprintf(svr_ses.addrstring, len, "%s:%s", host, port);
+	/* bracket is needed if it's IPv6 address */
+	if (strchr(host, ':') != NULL) {
+		snprintf(svr_ses.addrstring, len, "[%s]:%s", host, port);
+	} else {
+		snprintf(svr_ses.addrstring, len, "%s:%s", host, port);
+	}
 	m_free(host);
 	m_free(port);
 
