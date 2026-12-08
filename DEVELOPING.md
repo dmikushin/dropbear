@@ -14,14 +14,11 @@ export CFLAGS="$CFLAGS -g"
 
 The following are generated files in the format `<target>: <generator>(<source>)`
 ```
-- configure: autoconf(configure.ac)
-- src/config.h.in: autoheader(configure.ac)
-- config.h: configure(src/config.h.in)
-- Makefile: configure(Makefile.in)
-- default_options_guard.h: make(default_options.h)
+- config.h: cmake(src/config.h.cmake.in)
+- default_options_guard.h: cmake(src/ifndef_wrapper.sh, src/default_options.h)
 ```
 
-Although generated, the first two files are checked in as they change very infrequently.
+`src/config.h.cmake.in` is checked in; the generated files themselves are not.
 
 Dropbear's build system is configured mainly by options in
 [default_options.h](./src/default_options.h)

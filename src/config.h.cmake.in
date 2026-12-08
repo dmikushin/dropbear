@@ -1,477 +1,477 @@
 /* src/config.h.in.  Generated from configure.ac by autoheader.  */
 
 /* Using AIX */
-#undef AIX
+#cmakedefine AIX 1
 
 /* Broken getaddrinfo */
-#undef BROKEN_GETADDRINFO
+#cmakedefine BROKEN_GETADDRINFO 1
 
 /* Use bundled libtom */
-#undef BUNDLED_LIBTOM
+#cmakedefine BUNDLED_LIBTOM 1
 
 /* lastlog file location */
-#undef CONF_LASTLOG_FILE
+#cmakedefine CONF_LASTLOG_FILE "@CONF_LASTLOG_FILE@"
 
 /* utmpx file location */
-#undef CONF_UTMPX_FILE
+#cmakedefine CONF_UTMPX_FILE "@CONF_UTMPX_FILE@"
 
 /* utmp file location */
-#undef CONF_UTMP_FILE
+#cmakedefine CONF_UTMP_FILE "@CONF_UTMP_FILE@"
 
 /* wtmpx file location */
-#undef CONF_WTMPX_FILE
+#cmakedefine CONF_WTMPX_FILE "@CONF_WTMPX_FILE@"
 
 /* wtmp file location */
-#undef CONF_WTMP_FILE
+#cmakedefine CONF_WTMP_FILE "@CONF_WTMP_FILE@"
 
 /* Disable use of lastlog() */
-#undef DISABLE_LASTLOG
+#cmakedefine DISABLE_LASTLOG 1
 
 /* Use PAM */
-#undef DISABLE_PAM
+#cmakedefine DISABLE_PAM 1
 
 /* Disable use of pututline() */
-#undef DISABLE_PUTUTLINE
+#cmakedefine DISABLE_PUTUTLINE 1
 
 /* Disable use of pututxline() */
-#undef DISABLE_PUTUTXLINE
+#cmakedefine DISABLE_PUTUTXLINE 1
 
 /* Using syslog */
-#undef DISABLE_SYSLOG
+#cmakedefine DISABLE_SYSLOG 1
 
 /* Disable use of utmp */
-#undef DISABLE_UTMP
+#cmakedefine DISABLE_UTMP 1
 
 /* Disable use of utmpx */
-#undef DISABLE_UTMPX
+#cmakedefine DISABLE_UTMPX 1
 
 /* Disable use of wtmp */
-#undef DISABLE_WTMP
+#cmakedefine DISABLE_WTMP 1
 
 /* Disable use of wtmpx */
-#undef DISABLE_WTMPX
+#cmakedefine DISABLE_WTMPX 1
 
 /* Use zlib */
-#undef DISABLE_ZLIB
+#cmakedefine DISABLE_ZLIB 1
 
 /* Fuzzing */
-#undef DROPBEAR_FUZZ
+#cmakedefine DROPBEAR_FUZZ 1
 
 /* External Public Key Authentication */
-#undef DROPBEAR_PLUGIN
+#cmakedefine DROPBEAR_PLUGIN 1
 
 /* Define to 1 if you have the `basename' function. */
-#undef HAVE_BASENAME
+#cmakedefine HAVE_BASENAME 1
 
 /* Define to 1 if you have the `clearenv' function. */
-#undef HAVE_CLEARENV
+#cmakedefine HAVE_CLEARENV 1
 
 /* Define to 1 if you have the `clock_gettime' function. */
-#undef HAVE_CLOCK_GETTIME
+#cmakedefine HAVE_CLOCK_GETTIME 1
 
 /* Define if gai_strerror() returns const char * */
-#undef HAVE_CONST_GAI_STRERROR_PROTO
+#cmakedefine HAVE_CONST_GAI_STRERROR_PROTO 1
 
 /* crypt() function */
-#undef HAVE_CRYPT
+#cmakedefine HAVE_CRYPT 1
 
 /* Define to 1 if you have the <crypt.h> header file. */
-#undef HAVE_CRYPT_H
+#cmakedefine HAVE_CRYPT_H 1
 
 /* Define to 1 if you have the `daemon' function. */
-#undef HAVE_DAEMON
+#cmakedefine HAVE_DAEMON 1
 
 /* htole64 is a macro */
-#undef HAVE_DECL_HTOLE64
+#cmakedefine HAVE_DECL_HTOLE64 1
 
 /* Use /dev/ptc & /dev/pts */
-#undef HAVE_DEV_PTS_AND_PTC
+#cmakedefine HAVE_DEV_PTS_AND_PTC 1
 
 /* Define to 1 if you have the <endian.h> header file. */
-#undef HAVE_ENDIAN_H
+#cmakedefine HAVE_ENDIAN_H 1
 
 /* Define to 1 if you have the `endutent' function. */
-#undef HAVE_ENDUTENT
+#cmakedefine HAVE_ENDUTENT 1
 
 /* Define to 1 if you have the `endutxent' function. */
-#undef HAVE_ENDUTXENT
+#cmakedefine HAVE_ENDUTXENT 1
 
 /* Define to 1 if you have the `explicit_bzero' function. */
-#undef HAVE_EXPLICIT_BZERO
+#cmakedefine HAVE_EXPLICIT_BZERO 1
 
 /* Define to 1 if you have the `fexecve' function. */
-#undef HAVE_FEXECVE
+#cmakedefine HAVE_FEXECVE 1
 
 /* Define to 1 if you have the `fork' function. */
-#undef HAVE_FORK
+#cmakedefine HAVE_FORK 1
 
 /* Define to 1 if you have the `freeaddrinfo' function. */
-#undef HAVE_FREEADDRINFO
+#cmakedefine HAVE_FREEADDRINFO 1
 
 /* Define to 1 if you have the `gai_strerror' function. */
-#undef HAVE_GAI_STRERROR
+#cmakedefine HAVE_GAI_STRERROR 1
 
 /* Define to 1 if you have the `getaddrinfo' function. */
-#undef HAVE_GETADDRINFO
+#cmakedefine HAVE_GETADDRINFO 1
 
 /* Define to 1 if you have the `getgrouplist' function. */
-#undef HAVE_GETGROUPLIST
+#cmakedefine HAVE_GETGROUPLIST 1
 
 /* Define to 1 if you have the `getnameinfo' function. */
-#undef HAVE_GETNAMEINFO
+#cmakedefine HAVE_GETNAMEINFO 1
 
 /* Define to 1 if you have the `getpass' function. */
-#undef HAVE_GETPASS
+#cmakedefine HAVE_GETPASS 1
 
 /* Define to 1 if you have the `getrandom' function. */
-#undef HAVE_GETRANDOM
+#cmakedefine HAVE_GETRANDOM 1
 
 /* Define to 1 if you have the `getspnam' function. */
-#undef HAVE_GETSPNAM
+#cmakedefine HAVE_GETSPNAM 1
 
 /* Define to 1 if you have the `getusershell' function. */
-#undef HAVE_GETUSERSHELL
+#cmakedefine HAVE_GETUSERSHELL 1
 
 /* Define to 1 if you have the `getutent' function. */
-#undef HAVE_GETUTENT
+#cmakedefine HAVE_GETUTENT 1
 
 /* Define to 1 if you have the `getutid' function. */
-#undef HAVE_GETUTID
+#cmakedefine HAVE_GETUTID 1
 
 /* Define to 1 if you have the `getutline' function. */
-#undef HAVE_GETUTLINE
+#cmakedefine HAVE_GETUTLINE 1
 
 /* Define to 1 if you have the `getutxent' function. */
-#undef HAVE_GETUTXENT
+#cmakedefine HAVE_GETUTXENT 1
 
 /* Define to 1 if you have the `getutxid' function. */
-#undef HAVE_GETUTXID
+#cmakedefine HAVE_GETUTXID 1
 
 /* Define to 1 if you have the `getutxline' function. */
-#undef HAVE_GETUTXLINE
+#cmakedefine HAVE_GETUTXLINE 1
 
 /* Define to 1 if you have the `htole64' function. */
-#undef HAVE_HTOLE64
+#cmakedefine HAVE_HTOLE64 1
 
 /* Define to 1 if you have the <inttypes.h> header file. */
-#undef HAVE_INTTYPES_H
+#cmakedefine HAVE_INTTYPES_H 1
 
 /* Define to 1 if you have the <lastlog.h> header file. */
-#undef HAVE_LASTLOG_H
+#cmakedefine HAVE_LASTLOG_H 1
 
 /* Define to 1 if you have the <libgen.h> header file. */
-#undef HAVE_LIBGEN_H
+#cmakedefine HAVE_LIBGEN_H 1
 
 /* Define to 1 if you have the `pam' library (-lpam). */
-#undef HAVE_LIBPAM
+#cmakedefine HAVE_LIBPAM 1
 
 /* Define to 1 if you have the <libutil.h> header file. */
-#undef HAVE_LIBUTIL_H
+#cmakedefine HAVE_LIBUTIL_H 1
 
 /* Define to 1 if you have the `z' library (-lz). */
-#undef HAVE_LIBZ
+#cmakedefine HAVE_LIBZ 1
 
 /* Define to 1 if you have the <linux/pkt_sched.h> header file. */
-#undef HAVE_LINUX_PKT_SCHED_H
+#cmakedefine HAVE_LINUX_PKT_SCHED_H 1
 
 /* Have login() function */
-#undef HAVE_LOGIN
+#cmakedefine HAVE_LOGIN 1
 
 /* Define to 1 if you have the `logout' function. */
-#undef HAVE_LOGOUT
+#cmakedefine HAVE_LOGOUT 1
 
 /* Define to 1 if you have the `logwtmp' function. */
-#undef HAVE_LOGWTMP
+#cmakedefine HAVE_LOGWTMP 1
 
 /* Define to 1 if you have the `mach_absolute_time' function. */
-#undef HAVE_MACH_ABSOLUTE_TIME
+#cmakedefine HAVE_MACH_ABSOLUTE_TIME 1
 
 /* Define to 1 if you have the <mach/mach_time.h> header file. */
-#undef HAVE_MACH_MACH_TIME_H
+#cmakedefine HAVE_MACH_MACH_TIME_H 1
 
 /* Define to 1 if you have the `memset_s' function. */
-#undef HAVE_MEMSET_S
+#cmakedefine HAVE_MEMSET_S 1
 
 /* Define to 1 if you have the <netdb.h> header file. */
-#undef HAVE_NETDB_H
+#cmakedefine HAVE_NETDB_H 1
 
 /* Define to 1 if you have the <netinet/in.h> header file. */
-#undef HAVE_NETINET_IN_H
+#cmakedefine HAVE_NETINET_IN_H 1
 
 /* Define to 1 if you have the <netinet/in_systm.h> header file. */
-#undef HAVE_NETINET_IN_SYSTM_H
+#cmakedefine HAVE_NETINET_IN_SYSTM_H 1
 
 /* Define to 1 if you have the <netinet/tcp.h> header file. */
-#undef HAVE_NETINET_TCP_H
+#cmakedefine HAVE_NETINET_TCP_H 1
 
 /* Have openpty() function */
-#undef HAVE_OPENPTY
+#cmakedefine HAVE_OPENPTY 1
 
 /* Define to 1 if you have the `pam_fail_delay' function. */
-#undef HAVE_PAM_FAIL_DELAY
+#cmakedefine HAVE_PAM_FAIL_DELAY 1
 
 /* Define to 1 if you have the <pam/pam_appl.h> header file. */
-#undef HAVE_PAM_PAM_APPL_H
+#cmakedefine HAVE_PAM_PAM_APPL_H 1
 
 /* Define to 1 if you have the <paths.h> header file. */
-#undef HAVE_PATHS_H
+#cmakedefine HAVE_PATHS_H 1
 
 /* Define to 1 if you have the <pty.h> header file. */
-#undef HAVE_PTY_H
+#cmakedefine HAVE_PTY_H 1
 
 /* Define to 1 if you have the `putenv' function. */
-#undef HAVE_PUTENV
+#cmakedefine HAVE_PUTENV 1
 
 /* Define to 1 if you have the `pututline' function. */
-#undef HAVE_PUTUTLINE
+#cmakedefine HAVE_PUTUTLINE 1
 
 /* Define to 1 if you have the `pututxline' function. */
-#undef HAVE_PUTUTXLINE
+#cmakedefine HAVE_PUTUTXLINE 1
 
 /* Define to 1 if you have the <security/pam_appl.h> header file. */
-#undef HAVE_SECURITY_PAM_APPL_H
+#cmakedefine HAVE_SECURITY_PAM_APPL_H 1
 
 /* Define to 1 if you have the `setresgid' function. */
-#undef HAVE_SETRESGID
+#cmakedefine HAVE_SETRESGID 1
 
 /* Define to 1 if you have the `setutent' function. */
-#undef HAVE_SETUTENT
+#cmakedefine HAVE_SETUTENT 1
 
 /* Define to 1 if you have the `setutxent' function. */
-#undef HAVE_SETUTXENT
+#cmakedefine HAVE_SETUTXENT 1
 
 /* Define to 1 if you have the <shadow.h> header file. */
-#undef HAVE_SHADOW_H
+#cmakedefine HAVE_SHADOW_H 1
 
 /* Have static_assert */
-#undef HAVE_STATIC_ASSERT
+#cmakedefine HAVE_STATIC_ASSERT 1
 
 /* Define to 1 if you have the <stdint.h> header file. */
-#undef HAVE_STDINT_H
+#cmakedefine HAVE_STDINT_H 1
 
 /* Define to 1 if you have the <stdio.h> header file. */
-#undef HAVE_STDIO_H
+#cmakedefine HAVE_STDIO_H 1
 
 /* Define to 1 if you have the <stdlib.h> header file. */
-#undef HAVE_STDLIB_H
+#cmakedefine HAVE_STDLIB_H 1
 
 /* Define to 1 if you have the <strings.h> header file. */
-#undef HAVE_STRINGS_H
+#cmakedefine HAVE_STRINGS_H 1
 
 /* Define to 1 if you have the <string.h> header file. */
-#undef HAVE_STRING_H
+#cmakedefine HAVE_STRING_H 1
 
 /* Define to 1 if you have the `strlcat' function. */
-#undef HAVE_STRLCAT
+#cmakedefine HAVE_STRLCAT 1
 
 /* Define to 1 if you have the `strlcpy' function. */
-#undef HAVE_STRLCPY
+#cmakedefine HAVE_STRLCPY 1
 
 /* Define to 1 if you have the <stropts.h> header file. */
-#undef HAVE_STROPTS_H
+#cmakedefine HAVE_STROPTS_H 1
 
 /* Have struct addrinfo */
-#undef HAVE_STRUCT_ADDRINFO
+#cmakedefine HAVE_STRUCT_ADDRINFO 1
 
 /* Have struct in6_addr */
-#undef HAVE_STRUCT_IN6_ADDR
+#cmakedefine HAVE_STRUCT_IN6_ADDR 1
 
 /* Have struct sockaddr_in6 */
-#undef HAVE_STRUCT_SOCKADDR_IN6
+#cmakedefine HAVE_STRUCT_SOCKADDR_IN6 1
 
 /* Define to 1 if the system has the type `struct sockaddr_storage'. */
-#undef HAVE_STRUCT_SOCKADDR_STORAGE
+#cmakedefine HAVE_STRUCT_SOCKADDR_STORAGE 1
 
 /* Define to 1 if `ss_family' is a member of `struct sockaddr_storage'. */
-#undef HAVE_STRUCT_SOCKADDR_STORAGE_SS_FAMILY
+#cmakedefine HAVE_STRUCT_SOCKADDR_STORAGE_SS_FAMILY 1
 
 /* Define to 1 if `ut_addr' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_ADDR
+#cmakedefine HAVE_STRUCT_UTMPX_UT_ADDR 1
 
 /* Define to 1 if `ut_addr_v6' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_ADDR_V6
+#cmakedefine HAVE_STRUCT_UTMPX_UT_ADDR_V6 1
 
 /* Define to 1 if `ut_host' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_HOST
+#cmakedefine HAVE_STRUCT_UTMPX_UT_HOST 1
 
 /* Define to 1 if `ut_id' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_ID
+#cmakedefine HAVE_STRUCT_UTMPX_UT_ID 1
 
 /* Define to 1 if `ut_syslen' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_SYSLEN
+#cmakedefine HAVE_STRUCT_UTMPX_UT_SYSLEN 1
 
 /* Define to 1 if `ut_time' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_TIME
+#cmakedefine HAVE_STRUCT_UTMPX_UT_TIME 1
 
 /* Define to 1 if `ut_tv' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_TV
+#cmakedefine HAVE_STRUCT_UTMPX_UT_TV 1
 
 /* Define to 1 if `ut_type' is a member of `struct utmpx'. */
-#undef HAVE_STRUCT_UTMPX_UT_TYPE
+#cmakedefine HAVE_STRUCT_UTMPX_UT_TYPE 1
 
 /* Define to 1 if `ut_addr' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_ADDR
+#cmakedefine HAVE_STRUCT_UTMP_UT_ADDR 1
 
 /* Define to 1 if `ut_addr_v6' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_ADDR_V6
+#cmakedefine HAVE_STRUCT_UTMP_UT_ADDR_V6 1
 
 /* Define to 1 if `ut_exit' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_EXIT
+#cmakedefine HAVE_STRUCT_UTMP_UT_EXIT 1
 
 /* Define to 1 if `ut_host' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_HOST
+#cmakedefine HAVE_STRUCT_UTMP_UT_HOST 1
 
 /* Define to 1 if `ut_id' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_ID
+#cmakedefine HAVE_STRUCT_UTMP_UT_ID 1
 
 /* Define to 1 if `ut_pid' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_PID
+#cmakedefine HAVE_STRUCT_UTMP_UT_PID 1
 
 /* Define to 1 if `ut_time' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_TIME
+#cmakedefine HAVE_STRUCT_UTMP_UT_TIME 1
 
 /* Define to 1 if `ut_tv' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_TV
+#cmakedefine HAVE_STRUCT_UTMP_UT_TV 1
 
 /* Define to 1 if `ut_type' is a member of `struct utmp'. */
-#undef HAVE_STRUCT_UTMP_UT_TYPE
+#cmakedefine HAVE_STRUCT_UTMP_UT_TYPE 1
 
 /* Define to 1 if you have the <sys/endian.h> header file. */
-#undef HAVE_SYS_ENDIAN_H
+#cmakedefine HAVE_SYS_ENDIAN_H 1
 
 /* Define to 1 if you have the <sys/prctl.h> header file. */
-#undef HAVE_SYS_PRCTL_H
+#cmakedefine HAVE_SYS_PRCTL_H 1
 
 /* Define to 1 if you have the <sys/random.h> header file. */
-#undef HAVE_SYS_RANDOM_H
+#cmakedefine HAVE_SYS_RANDOM_H 1
 
 /* Define to 1 if you have the <sys/select.h> header file. */
-#undef HAVE_SYS_SELECT_H
+#cmakedefine HAVE_SYS_SELECT_H 1
 
 /* Define to 1 if you have the <sys/socket.h> header file. */
-#undef HAVE_SYS_SOCKET_H
+#cmakedefine HAVE_SYS_SOCKET_H 1
 
 /* Define to 1 if you have the <sys/stat.h> header file. */
-#undef HAVE_SYS_STAT_H
+#cmakedefine HAVE_SYS_STAT_H 1
 
 /* Define to 1 if you have the <sys/types.h> header file. */
-#undef HAVE_SYS_TYPES_H
+#cmakedefine HAVE_SYS_TYPES_H 1
 
 /* Define to 1 if you have the <sys/uio.h> header file. */
-#undef HAVE_SYS_UIO_H
+#cmakedefine HAVE_SYS_UIO_H 1
 
 /* Define to 1 if you have <sys/wait.h> that is POSIX.1 compatible. */
-#undef HAVE_SYS_WAIT_H
+#cmakedefine HAVE_SYS_WAIT_H 1
 
 /* Define to 1 if the system has the type `uint16_t'. */
-#undef HAVE_UINT16_T
+#cmakedefine HAVE_UINT16_T 1
 
 /* Define to 1 if the system has the type `uint32_t'. */
-#undef HAVE_UINT32_T
+#cmakedefine HAVE_UINT32_T 1
 
 /* Define to 1 if the system has the type `uint8_t'. */
-#undef HAVE_UINT8_T
+#cmakedefine HAVE_UINT8_T 1
 
 /* Have _Static_assert */
-#undef HAVE_UNDERSCORE_STATIC_ASSERT
+#cmakedefine HAVE_UNDERSCORE_STATIC_ASSERT 1
 
 /* Define to 1 if you have the <unistd.h> header file. */
-#undef HAVE_UNISTD_H
+#cmakedefine HAVE_UNISTD_H 1
 
 /* Define to 1 if you have the `updwtmp' function. */
-#undef HAVE_UPDWTMP
+#cmakedefine HAVE_UPDWTMP 1
 
 /* Define to 1 if you have the <util.h> header file. */
-#undef HAVE_UTIL_H
+#cmakedefine HAVE_UTIL_H 1
 
 /* Define to 1 if you have the `utmpname' function. */
-#undef HAVE_UTMPNAME
+#cmakedefine HAVE_UTMPNAME 1
 
 /* Define to 1 if you have the `utmpxname' function. */
-#undef HAVE_UTMPXNAME
+#cmakedefine HAVE_UTMPXNAME 1
 
 /* Define to 1 if you have the <utmpx.h> header file. */
-#undef HAVE_UTMPX_H
+#cmakedefine HAVE_UTMPX_H 1
 
 /* Define to 1 if you have the <utmp.h> header file. */
-#undef HAVE_UTMP_H
+#cmakedefine HAVE_UTMP_H 1
 
 /* Define to 1 if the system has the type `u_int16_t'. */
-#undef HAVE_U_INT16_T
+#cmakedefine HAVE_U_INT16_T 1
 
 /* Define to 1 if the system has the type `u_int32_t'. */
-#undef HAVE_U_INT32_T
+#cmakedefine HAVE_U_INT32_T 1
 
 /* Define to 1 if the system has the type `u_int8_t'. */
-#undef HAVE_U_INT8_T
+#cmakedefine HAVE_U_INT8_T 1
 
 /* Define to 1 if you have the `writev' function. */
-#undef HAVE_WRITEV
+#cmakedefine HAVE_WRITEV 1
 
 /* Define to 1 if you have the `_getpty' function. */
-#undef HAVE__GETPTY
+#cmakedefine HAVE__GETPTY 1
 
 /* Define to the address where bug reports for this package should be sent. */
-#undef PACKAGE_BUGREPORT
+#cmakedefine PACKAGE_BUGREPORT "@PACKAGE_BUGREPORT@"
 
 /* Define to the full name of this package. */
-#undef PACKAGE_NAME
+#cmakedefine PACKAGE_NAME "@PACKAGE_NAME@"
 
 /* Define to the full name and version of this package. */
-#undef PACKAGE_STRING
+#cmakedefine PACKAGE_STRING "@PACKAGE_STRING@"
 
 /* Define to the one symbol short name of this package. */
-#undef PACKAGE_TARNAME
+#cmakedefine PACKAGE_TARNAME "@PACKAGE_TARNAME@"
 
 /* Define to the home page for this package. */
-#undef PACKAGE_URL
+#cmakedefine PACKAGE_URL "@PACKAGE_URL@"
 
 /* Define to the version of this package. */
-#undef PACKAGE_VERSION
+#cmakedefine PACKAGE_VERSION "@PACKAGE_VERSION@"
 
 /* Define to the type of arg 1 for `select'. */
-#undef SELECT_TYPE_ARG1
+#cmakedefine SELECT_TYPE_ARG1 1
 
 /* Define to the type of args 2, 3 and 4 for `select'. */
-#undef SELECT_TYPE_ARG234
+#cmakedefine SELECT_TYPE_ARG234 1
 
 /* Define to the type of arg 5 for `select'. */
-#undef SELECT_TYPE_ARG5
+#cmakedefine SELECT_TYPE_ARG5 1
 
 /* Define to 1 if all of the C90 standard headers exist (not just the ones
    required in a freestanding environment). This macro is provided for
    backward compatibility; new code need not use it. */
-#undef STDC_HEADERS
+#cmakedefine STDC_HEADERS 1
 
 /* Use /dev/ptmx */
-#undef USE_DEV_PTMX
+#cmakedefine USE_DEV_PTMX 1
 
 /* Number of bits in a file offset, on hosts where this is settable. */
-#undef _FILE_OFFSET_BITS
+#cmakedefine _FILE_OFFSET_BITS 1
 
 /* Use GNU extensions if glibc */
-#undef _GNU_SOURCE
+#cmakedefine _GNU_SOURCE 1
 
 /* Define for large files, on AIX-style hosts. */
-#undef _LARGE_FILES
+#cmakedefine _LARGE_FILES 1
 
 /* Define to empty if `const' does not conform to ANSI C. */
-#undef const
+#cmakedefine const 1
 
 /* Define to `int' if <sys/types.h> doesn't define. */
-#undef gid_t
+#cmakedefine gid_t 1
 
 /* Define to `int' if <sys/types.h> does not define. */
-#undef mode_t
+#cmakedefine mode_t 1
 
 /* Define as a signed integer type capable of holding a process identifier. */
-#undef pid_t
+#cmakedefine pid_t 1
 
 /* Define to `unsigned int' if <sys/types.h> does not define. */
-#undef size_t
+#cmakedefine size_t 1
 
 /* type to use in place of socklen_t if not defined */
-#undef socklen_t
+#cmakedefine socklen_t 1
 
 /* Define to `int' if <sys/types.h> doesn't define. */
-#undef uid_t
+#cmakedefine uid_t 1
